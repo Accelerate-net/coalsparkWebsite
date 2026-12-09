@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from './Img.astro';
+import DishCard from './DishCard.astro';
+import Faq from './Faq.astro';
+import OpenBadge from './OpenBadge.astro';
+import { getImage } from 'astro:assets';
+import { asset } from '../lib/images.js';
+import { fullAddress } from '../data/branches.js';
+import { dishByPath } from '../data/dishes.js';
+import { restaurant, faq } from '../lib/schema.js';
+import { site } from '../data/site.js';
+import { itemById } from '../data/menu.js';
+
+const { branch: b } = Astro.props;
+const signature = b.signature.map(dishByPath).filter(Boolean);
+const lc = (n) => (/^Arabian/.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1));
+const sigNames = signature.map((d) => lc(d.name));
+const sigSentence = sigNames.slice(0, -1).join(', ') + ' and ' + sigNames.at(-1);
+const priceKey = b.slug === 'hyderabad-gachibowli' ? 'hyd' : 'blr';
+const platterPrice = itemById('chicken-mandi-full').price[priceKey];
+const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
+const photo = await getImage({ src: asset(b.image), width: 1200, format: 'jpg' });
+const reserve = `https://wa.me/${b.whatsapp}?text=${encodeURIComponent(`Hello, I would like to book a table at CoalSpark ${b.area}.`)}`;
+
+const faqs = [
+  { q: `What are the opening hours of ${b.name}?`, a: `${b.name} is open ${b.hoursText}.` },
+  { q: `What is the price for two at ${b.name}?`, a: `About ${inr(b.priceForTwo)} for two people, without drinks. A shared mandi platter for four starts at ${inr(platterPrice)}.` },
+  { q: `What is ${b.name} known for?`, a: `Arabian mandi and charcoal BBQ, especially ${sigSentence}. The menu also has North Indian, Chinese and seafood dishes.` },
+  { q: 'Is there parking?', a: b.parking + '.' },
+  { q: 'Can I book a table?', a: `Yes. Message us on WhatsApp or call ${b.phoneDisplay}. For six or more guests on Friday to Sunday evenings, please book ahead.` },
+  { q: 'Do you have vegetarian options?', a: 'Yes: hummus, mutabal, fattoush, paneer tikka, dal makhani, veg Manchurian and a paneer sizzler.' },
+  ...(b.banquet ? [{ q: 'Can you host parties and events?', a: 'Yes. We host birthdays, team lunches and family events, and the banquet hall takes larger private groups.' }] : []),
+];
+const title = `Mandi and Arabian BBQ in ${b.area}, ${b.city} | ${site.brand}`;
+const description = `${b.name}: mandi, alfaham and Arabian BBQ in ${b.area}. Open ${b.hoursText.replace(', every day', ' daily')}, about ${inr(b.priceForTwo)} for two. Book a table or get directions.`;
+---
+<Base title={title} description={description} image={b.image} branch={b.slug}
+  schema={[restaurant(b, photo.src), faq(faqs)]}
+  crumbs={[{ name: 'Home', href: '/' }, { name: 'Locations', href: '/contact/' }, { name: b.name, href: `/${b.slug}/` }]}>
+  <section class="band" style="padding-top:1.5rem">
+    <div class="wrap split split--wide-left">
+      <div>
+        <h1>Mandi and Arabian BBQ in {b.area}, {b.city}</h1>
+        <p class="lead">{b.name} serves {sigSentence}, cooked over charcoal, plus North Indian, Chinese and seafood. Open {b.hoursText.replace(', every day', ' every day')}, about {inr(b.priceForTwo)} for two.</p>
+        <p><OpenBadge branch={b} /></p>
+        <div class="btn-row">
+          <a class="btn btn--green" href={reserve} data-track="reserve_whatsapp" target="_blank" rel="noopener">Book on WhatsApp</a>
+          <a class="btn btn--ghost" href={b.mapsUrl} data-track="directions_tap" target="_blank" rel="noopener">Get directions</a>
+          <a class="btn btn--ghost" href={`tel:${b.phone}`} data-track="call_tap">Call {b.phoneDisplay}</a>
+        </div>
+      </div>
+      <div class="arch" style="aspect-ratio:4/5"><Img src={b.image} alt={`Inside ${b.name}, ${b.area}`} loading="eager" sizes="(min-width: 52rem) 30vw, 100vw" /></div>
+    </div>
+  </section>
+
+  <section class="band band--sage">
+    <div class="wrap split">
+      <div>
+        <h2>At a glance</h2>
+        <p class="muted">Everything you need before you visit.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Cuisine</dt><dd>Arabian mandi and BBQ, North Indian, Chinese, seafood</dd></div>
+        <div><dt>Known for</dt><dd>{signature.map((d, i) => <>{i > 0 && ', '}<a href={`/${d.path}/`}>{d.name}</a></>)}</dd></div>
+        <div><dt>Price for two</dt><dd>About {inr(b.priceForTwo)}</dd></div>
+        <div><dt>Hours</dt><dd>{b.hoursText}</dd></div>
+        <div><dt>Address</dt><dd>{fullAddress(b)}</dd></div>
+        <div><dt>Phone</dt><dd><a href={`tel:${b.phone}`}>{b.phoneDisplay}</a></dd></div>
+        <div><dt>Seating</dt><dd>{b.seating}</dd></div>
+        <div><dt>Parking</dt><dd>{b.parking}</dd></div>
+        <div><dt>Nearby</dt><dd>{b.nearby.join(', ')}</dd></div>
+        {b.rating && <div><dt>Rating</dt><dd>{b.rating.value} from {b.rating.count.toLocaleString('en-IN')} ratings on <a href={b.rating.url} target="_blank" rel="noopener">{b.rating.source}</a></dd></div>}
+      </dl>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>What to order at {b.area}</h2>
+      <ul class="dish-grid">
+        {signature.map((d) => <li><DishCard dish={d} /></li>)}
+      </ul>
+      <p style="margin-top:2rem"><a class="btn btn--ghost" href="/menu/" data-set-branch={b.slug}>See the full menu with {b.area} prices</a></p>
+    </div>
+  </section>
+
+  {b.gallery.length > 0 && (
+    <section class="band band--sage">
+      <div class="wrap">
+        <h2>Inside {b.name}</h2>
+        <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));margin-top:1.5rem">
+          {b.gallery.map((g) => <div style="border-radius:.75rem;overflow:hidden;aspect-ratio:4/3"><Img src={g} alt={`Dining room at ${b.name}`} sizes="(min-width: 48rem) 33vw, 100vw" class="cover" /></div>)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="band">
+    <div class="wrap split">
+      <div>
+        <h2>Getting here</h2>
+        <p>{fullAddress(b)}.</p>
+        <p class="muted">Easy to reach from {b.nearby.slice(1, 5).join(', ')}. {b.parking}.</p>
+        <div class="btn-row"><a class="btn btn--green" href={b.mapsUrl} target="_blank" rel="noopener" data-track="directions_tap">Open in Google Maps</a></div>
+        {b.order && (
+          <>
+            <h3 style="margin-top:2rem">Order for delivery</h3>
+            <div class="btn-row">
+              <a class="btn btn--ghost" href={b.order.swiggy} target="_blank" rel="noopener" data-track="order_click">Order on Swiggy</a>
+              <a class="btn btn--ghost" href={b.order.zomato} target="_blank" rel="noopener" data-track="order_click">Order on Zomato</a>
+            </div>
+          </>
+        )}
+      </div>
+      <Faq items={faqs} />
+    </div>
+  </section>
+</Base>

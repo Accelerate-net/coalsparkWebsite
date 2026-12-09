@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { openBranches } from '../data/branches.js';
+---
+<Base title="Page not found | CoalSpark" description="This page does not exist." noindex>
+  <section class="band"><div class="wrap prose">
+    <h1>This page does not exist</h1>
+    <p class="lead">The link may be old. Try the <a href="/menu/">menu</a> or one of our restaurants:</p>
+    <ul>{openBranches.map((b) => <li><a href={`/${b.slug}/`}>{b.name}</a></li>)}</ul>
+  </div></section>
+</Base>

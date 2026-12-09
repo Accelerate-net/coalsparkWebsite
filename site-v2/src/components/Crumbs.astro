@@ -1,0 +1,12 @@
+---
+const { trail = [] } = Astro.props;
+---
+{trail.length > 1 && (
+  <nav class="crumbs wrap" aria-label="Breadcrumb">
+    <ol>
+      {trail.map((t, i) => (
+        <li>{i < trail.length - 1 ? <a href={t.href}>{t.name}</a> : <span aria-current="page">{t.name}</span>}</li>
+      ))}
+    </ol>
+  </nav>
+)}

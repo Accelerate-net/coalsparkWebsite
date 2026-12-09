@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Price from '../components/Price.astro';
+import { menu } from '../data/menu.js';
+import { openBranches } from '../data/branches.js';
+import { menus } from '../lib/schema.js';
+import { site } from '../data/site.js';
+---
+<Base title={`Menu with Prices: Mandi, Arabian BBQ and More | ${site.brand}`}
+  description="The full CoalSpark menu with prices for HSR Layout, Bengaluru and Gachibowli, Hyderabad: mandi, alfaham, kebabs, mezze, seafood, biryani, Chinese and sizzlers."
+  schema={menus()} crumbs={[{ name: 'Home', href: '/' }, { name: 'Menu', href: '/menu/' }]}>
+  <section class="band" style="padding-block:1.5rem 0">
+    <div class="wrap">
+      <h1>Menu</h1>
+      <p class="lead">Prices in rupees, including taxes. Choose your restaurant to see its prices.</p>
+    </div>
+  </section>
+  <div class="menu-tools">
+    <div class="wrap">
+      <div class="seg" role="group" aria-label="Show prices for">
+        {openBranches.map((b) => <button type="button" data-set-branch={b.slug} aria-pressed="false">{b.area}, {b.city}</button>)}
+      </div>
+      <nav class="cat-nav" aria-label="Menu sections">
+        {menu.map((c) => <a href={`#${c.id}`}>{c.name}</a>)}
+      </nav>
+    </div>
+  </div>
+  <div class="wrap" style="padding-bottom:4rem">
+    {menu.map((c) => (
+      <section class="menu-cat" id={c.id}>
+        <h2>{c.name}</h2>
+        {c.intro && <p class="muted">{c.intro}</p>}
+        <ul class="menu-list">
+          {c.items.map((i) => (
+            <li class="menu-item">
+              <h3>
+                <span class={`diet ${i.veg ? 'diet--veg' : 'diet--nonveg'}`} role="img" aria-label={i.veg ? 'Vegetarian' : 'Non-vegetarian'}></span>
+                {i.dish ? <a href={`/${i.dish}/`}>{i.name}</a> : i.name}
+                {i.signature && <span class="tag">House favourite</span>}
+              </h3>
+              <Price item={i} />
+              <p>{i.desc}</p>
+              <span class="meta">Serves {i.serves}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="small muted" style="margin-top:2rem">Menu and prices change from time to time. Ask your server about allergens.</p>
+  </div>
+</Base>

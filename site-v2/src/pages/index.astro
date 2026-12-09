@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import DishCard from '../components/DishCard.astro';
+import Faq from '../components/Faq.astro';
+import OpenBadge from '../components/OpenBadge.astro';
+import { site } from '../data/site.js';
+import { branches, openBranches, fullAddress } from '../data/branches.js';
+import { dishByPath } from '../data/dishes.js';
+import { guides } from '../data/guides.js';
+import { organization, website, faq } from '../lib/schema.js';
+import { itemById } from '../data/menu.js';
+const fullMandi = itemById('chicken-mandi-full').price;
+const platterFrom = '₹' + Math.min(fullMandi.blr, fullMandi.hyd).toLocaleString('en-IN');
+
+const featured = ['mandi/mutton-mandi', 'mandi/mushakkal-mandi', 'alfaham', 'arabian-bbq-platter', 'seafood-prawns', 'kebabs', 'hummus', 'mandi/chicken-mandi'].map(dishByPath);
+const chennai = branches.find((b) => b.status !== 'open');
+const faqs = [
+  { q: 'Where are CoalSpark restaurants?', a: `In HSR Layout, Bengaluru and Gachibowli, Hyderabad. A third restaurant opens in Chennai ${chennai.opening}.` },
+  { q: 'What is CoalSpark known for?', a: 'Arabian mandi and charcoal-grilled BBQ: mutton mandi, the mushakkal mandi platter, alfaham chicken and kebabs. The menu also covers North Indian, Chinese and seafood.' },
+  { q: 'Is CoalSpark open late?', a: 'Yes, both restaurants are open from 11:30 am to midnight every day.' },
+  { q: 'How much does a meal cost?', a: `About ₹1,400 to ₹1,500 for two people. A mandi platter for four starts at ${platterFrom}.` },
+  { q: 'Is there food for vegetarians?', a: 'Yes: hummus, mutabal, fattoush, paneer tikka, dal makhani and more, marked with a green symbol on the menu.' },
+];
+---
+<Base title={`${site.brand}: Mandi and Arabian BBQ in Bengaluru and Hyderabad`}
+  description="Mandi, alfaham and coal-fired Arabian BBQ at HSR Layout, Bengaluru and Gachibowli, Hyderabad. Open 11:30 am to midnight. Chennai opening soon."
+  schema={[organization(), website(), faq(faqs)]}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Mandi and coal-fired Arabian BBQ</h1>
+        <p class="lead">Slow-cooked mandi, alfaham off the charcoal and platters made for sharing, in Bengaluru and Hyderabad. North Indian, Chinese and seafood for everyone else at the table.</p>
+        <div class="btn-row" style="margin-top:1.5rem">
+          <a class="btn btn--gold" data-act="reserve" data-track="reserve_whatsapp" href="#" target="_blank" rel="noopener">Book a table</a>
+          <a class="btn btn--ghost" href="/menu/">See the menu</a>
+        </div>
+        <div class="hero-branches">
+          {openBranches.map((b) => (
+            <a class="hero-branch" href={`/${b.slug}/`}>
+              <strong>{b.area}, {b.city}</strong>
+              <OpenBadge branch={b} />
+            </a>
+          ))}
+        </div>
+        <p class="small" style="color:var(--on-dark-muted);margin-top:1rem"><a href="/chennai/">Chennai opens {chennai.opening}. Join the waitlist</a></p>
+      </div>
+      <div class="hero-photo">
+        <div class="arch"><Img src="featured-menu/special-platter.jpg" alt="CoalSpark Special Platter with alfaham, kebabs and rice" loading="eager" widths={[480, 720, 960]} sizes="(min-width: 52rem) 26rem, 90vw" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>What guests come back for</h2>
+      <p class="muted">Prices shown for <span data-branch-area>HSR Layout</span>. Change branch on the <a href="/menu/">menu</a>.</p>
+      <ul class="dish-grid">{featured.map((d) => <li><DishCard dish={d} /></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="band band--sage">
+    <div class="wrap split">
+      <div>
+        <h2>About CoalSpark</h2>
+        <p>CoalSpark is an Arabian restaurant brand from Bengaluru, known for mandi and charcoal BBQ. We cook our grills over coal, not gas, and slow-cook our mandi the Yemeni way, on rice cooked in its own stock.</p>
+        <p>Families, office teams and late-night diners share the same tables, so the menu also carries North Indian, Chinese and seafood favourites.</p>
+        <p><a href="/about/">Our story</a></p>
+      </div>
+      <dl class="facts">
+        <div><dt>Cuisine</dt><dd>Arabian (mandi, BBQ, mezze), North Indian, Chinese, seafood</dd></div>
+        <div><dt>Known for</dt><dd><a href="/mandi/mutton-mandi/">Mutton mandi</a>, <a href="/mandi/mushakkal-mandi/">mushakkal mandi</a>, <a href="/alfaham/">alfaham</a></dd></div>
+        <div><dt>Price for two</dt><dd>About ₹1,400 to ₹1,500</dd></div>
+        <div><dt>Hours</dt><dd>11:30 am to midnight, every day</dd></div>
+        <div><dt>Restaurants</dt><dd>HSR Layout, Bengaluru; Gachibowli, Hyderabad; Chennai opening {chennai.opening}</dd></div>
+        <div><dt>Good for</dt><dd>Families, groups, birthdays, team lunches, late dinners</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band" id="locations">
+    <div class="wrap">
+      <h2>Find us</h2>
+      <div class="branch-list">
+        {branches.map((b) => (
+          <article class="branch-item">
+            <a href={`/${b.slug}/`} class="arch" style="display:block"><Img src={b.image} alt={`${b.name}`} sizes="(min-width: 52rem) 30vw, 100vw" /></a>
+            <h3><a href={`/${b.slug}/`} style="text-decoration:none">{b.name}</a></h3>
+            {b.status === 'open' ? (
+              <>
+                <OpenBadge branch={b} />
+                <address>{fullAddress(b)}</address>
+                <div class="btn-row">
+                  <a class="btn btn--green" href={b.mapsUrl} target="_blank" rel="noopener" data-track="directions_tap">Directions</a>
+                  <a class="btn btn--ghost" href={`tel:${b.phone}`} data-track="call_tap">Call</a>
+                </div>
+              </>
+            ) : (
+              <>
+                <address>Opening {b.opening}, {b.area}</address>
+                <a class="btn btn--ghost" href="/chennai/">Join the waitlist</a>
+              </>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--dark">
+    <div class="wrap split">
+      <div>
+        <h2>Birthdays, team lunches and family get-togethers</h2>
+        <p class="muted">Shared platters were made for groups. Tell us the date and how many guests, and we will plan the table or the banquet hall.</p>
+      </div>
+      <div class="btn-row" style="align-self:center"><a class="btn btn--gold" href="/banquet-and-parties/">Plan a party</a></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split">
+      <div>
+        <h2>New to Arabian food?</h2>
+        <ul style="padding-left:1.1rem">
+          {guides.map((g) => <li style="margin-bottom:.5rem"><a href={`/guides/${g.slug}/`}>{g.title}</a></li>)}
+        </ul>
+      </div>
+      <Faq items={faqs} />
+    </div>
+  </section>
+</Base>

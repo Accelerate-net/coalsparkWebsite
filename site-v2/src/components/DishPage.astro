@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from './Img.astro';
+import DishCard from './DishCard.astro';
+import Faq from './Faq.astro';
+import Price from './Price.astro';
+import { getImage } from 'astro:assets';
+import { asset } from '../lib/images.js';
+import { dishes, dishByPath } from '../data/dishes.js';
+import { itemsForDish } from '../data/menu.js';
+import { openBranches, branches } from '../data/branches.js';
+import { guides } from '../data/guides.js';
+import { faq, restaurantId } from '../lib/schema.js';
+import { site } from '../data/site.js';
+
+const { dish: d } = Astro.props;
+const items = itemsForDish(d.path);
+const children = d.hub ? dishes.filter((x) => x.path.startsWith('mandi/')) : [];
+const pairs = (d.pair || []).map(dishByPath).filter(Boolean);
+const relatedGuides = guides.filter((g) => g.related.includes(d.path));
+const servedAt = branches.filter((b) => b.status === 'open' && (b.signature.includes(d.path) || items.length));
+const img = d.image ? await getImage({ src: asset(d.image), width: 1200, format: 'jpg' }) : null;
+const abs = (p) => new URL(p, site.url).href;
+const keys = { 'bengaluru-hsr-layout': 'blr', 'hyderabad-gachibowli': 'hyd' };
+
+const itemSchema = items.map((i) => ({
+  '@context': 'https://schema.org',
+  '@type': 'MenuItem',
+  name: i.name,
+  description: i.desc,
+  image: img ? abs(img.src) : undefined,
+  suitableForDiet: i.veg ? 'https://schema.org/VegetarianDiet' : undefined,
+  offers: openBranches.map((b) => ({ '@type': 'Offer', price: i.price[keys[b.slug]], priceCurrency: 'INR', offeredBy: { '@id': restaurantId(b) } })),
+}));
+
+const trail = [{ name: 'Home', href: '/' }];
+if (d.path.startsWith('mandi/')) trail.push({ name: 'Mandi', href: '/mandi/' });
+else if (!d.hub) trail.push({ name: 'Menu', href: '/menu/' });
+trail.push({ name: d.name, href: `/${d.path}/` });
+---
+<Base title={d.seoTitle} description={d.metaDescription} image={d.image} schema={[...itemSchema, faq(d.faqs)]} crumbs={trail}>
+  <section class="band" style="padding-top:1.5rem">
+    <div class="wrap split split--wide-left">
+      <div>
+        <h1>{d.title}</h1>
+        <p class="lead">{d.lead}</p>
+        {items.length > 0 && (
+          <div style="margin-top:1.5rem">
+            <div class="seg" role="group" aria-label="Show prices for">
+              {openBranches.map((b) => <button type="button" data-set-branch={b.slug} aria-pressed="false">{b.area}</button>)}
+            </div>
+            <ul class="menu-list">
+              {items.map((i) => (
+                <li class="menu-item">
+                  <h3><span class={`diet ${i.veg ? 'diet--veg' : 'diet--nonveg'}`} role="img" aria-label={i.veg ? 'Vegetarian' : 'Non-vegetarian'}></span>{i.name}</h3>
+                  <Price item={i} />
+                  <p>{i.desc}</p>
+                  <span class="meta">Serves {i.serves}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div class="btn-row" style="margin-top:1.5rem">
+          <a class="btn btn--green" data-act="reserve" data-track="reserve_whatsapp" href="#" target="_blank" rel="noopener">Book a table at <span data-branch-area>HSR Layout</span></a>
+          <a class="btn btn--ghost" data-act="order" data-track="order_click" href="#" target="_blank" rel="noopener">Order for delivery</a>
+        </div>
+      </div>
+      {d.image ? (
+        <div class="arch" style="aspect-ratio:3/4"><Img src={d.image} alt={`${d.name} served at CoalSpark`} loading="eager" sizes="(min-width: 52rem) 30vw, 100vw" /></div>
+      ) : (
+        <div class="arch arch-panel" aria-hidden="true">{d.name}</div>
+      )}
+    </div>
+  </section>
+
+  {children.length > 0 && (
+    <section class="band band--sage">
+      <div class="wrap">
+        <h2>Our four mandis</h2>
+        <ul class="dish-grid">{children.map((c) => <li><DishCard dish={c} /></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="band">
+    <div class="wrap split">
+      <div class="prose">
+        <h2>How we make it</h2>
+        {d.body.map((p) => <p>{p}</p>)}
+        {servedAt.length > 0 && (
+          <p>Served at {servedAt.map((b, i) => <>{i > 0 && ' and '}<a href={`/${b.slug}/`}>{b.name}</a></>)}, {servedAt[0].hoursText.replace(', every day', ' every day')}.</p>
+        )}
+        {relatedGuides.length > 0 && (
+          <>
+            <h3>Read more</h3>
+            <ul>{relatedGuides.map((g) => <li><a href={`/guides/${g.slug}/`}>{g.title}</a></li>)}</ul>
+          </>
+        )}
+      </div>
+      <Faq items={d.faqs} />
+    </div>
+  </section>
+
+  {pairs.length > 0 && (
+    <section class="band band--sage">
+      <div class="wrap">
+        <h2>Goes well with</h2>
+        <ul class="dish-grid">{pairs.map((p) => <li><DishCard dish={p} /></li>)}</ul>
+      </div>
+    </section>
+  )}
+</Base>

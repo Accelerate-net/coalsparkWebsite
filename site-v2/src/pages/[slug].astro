@@ -1,0 +1,19 @@
+---
+// Root-level pages: one per branch, plus dish pages that live at the top level (e.g. /alfaham/).
+import BranchPage from '../components/BranchPage.astro';
+import ChennaiPage from '../components/ChennaiPage.astro';
+import DishPage from '../components/DishPage.astro';
+import { branches } from '../data/branches.js';
+import { dishes } from '../data/dishes.js';
+
+export function getStaticPaths() {
+  return [
+    ...branches.map((b) => ({ params: { slug: b.slug }, props: { kind: 'branch', branch: b } })),
+    ...dishes.filter((d) => !d.path.includes('/') && !d.hub).map((d) => ({ params: { slug: d.path }, props: { kind: 'dish', dish: d } })),
+  ];
+}
+const { kind, branch, dish } = Astro.props;
+---
+{kind === 'branch' && branch.status === 'open' && <BranchPage branch={branch} />}
+{kind === 'branch' && branch.status !== 'open' && <ChennaiPage branch={branch} />}
+{kind === 'dish' && <DishPage dish={dish} />}

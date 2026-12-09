@@ -1,0 +1,7 @@
+---
+import { Image } from 'astro:assets';
+import { asset } from '../lib/images.js';
+const { src, alt, widths = [360, 720, 1080], sizes = '(min-width: 48rem) 25vw, 50vw', loading = 'lazy', class: cls } = Astro.props;
+const img = asset(src);
+---
+<Image src={img} alt={alt} widths={widths} sizes={sizes} loading={loading} fetchpriority={loading === 'eager' ? 'high' : undefined} decoding="async" class={cls} format="webp" quality={72} />

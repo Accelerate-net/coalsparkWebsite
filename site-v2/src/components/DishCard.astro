@@ -1,0 +1,18 @@
+---
+import Img from './Img.astro';
+import Price from './Price.astro';
+import { itemsForDish } from '../data/menu.js';
+const { dish, heading = 'h3' } = Astro.props;
+const items = itemsForDish(dish.path);
+const cheapest = items.length ? items.reduce((a, b) => (a.price.blr <= b.price.blr ? a : b)) : null;
+const H = heading;
+---
+<a class="dish" href={`/${dish.path}/`}>
+  {dish.image ? (
+    <div class="arch"><Img src={dish.image} alt={`${dish.name} at CoalSpark`} /></div>
+  ) : (
+    <div class="arch arch-panel" aria-hidden="true">{dish.name}</div>
+  )}
+  <H>{dish.name}</H>
+  {cheapest && <p>From <Price item={cheapest} /></p>}
+</a>

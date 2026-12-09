@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Faq from '../components/Faq.astro';
+import { openBranches } from '../data/branches.js';
+import { faq } from '../lib/schema.js';
+import { site } from '../data/site.js';
+// DUMMY: capacities and packages are placeholders.
+const faqs = [
+  { q: 'How many guests can the banquet hall take?', a: 'Up to 80 seated or 120 standing at HSR Layout, and up to 60 seated at Gachibowli.' },
+  { q: 'Is there a minimum spend?', a: 'Packages start at ₹699 per guest for 20 guests or more. Smaller groups can book a section of the main dining room.' },
+  { q: 'Can you set a custom menu?', a: 'Yes. Most groups choose shared mandi and BBQ platters with mezze, plus a few North Indian or vegetarian dishes.' },
+  { q: 'Can we bring a cake and decorations?', a: 'Yes. Let us know when you book and we will keep the table ready.' },
+];
+---
+<Base title={`Party Hall and Group Dining, HSR and Gachibowli | ${site.brand}`}
+  description="Birthdays, team lunches and family events at CoalSpark. Banquet hall for up to 80 guests, shared mandi and BBQ platters, packages from ₹699 per guest."
+  image="about/coalspark-hyderabad-indoor-dining.jpg" schema={[faq(faqs)]}
+  crumbs={[{ name: 'Home', href: '/' }, { name: 'Banquet and parties', href: '/banquet-and-parties/' }]}>
+  <section class="band" style="padding-top:1.5rem">
+    <div class="wrap split split--wide-left">
+      <div>
+        <h1>Birthdays, team lunches and family events</h1>
+        <p class="lead">Share mandi and BBQ platters with up to 80 guests in our banquet hall, or book a section of the dining room for smaller groups.</p>
+        <dl class="facts" style="margin-top:1.5rem">
+          <div><dt>Capacity</dt><dd>HSR Layout: 80 seated, 120 standing. Gachibowli: 60 seated.</dd></div>
+          <div><dt>Packages</dt><dd>From ₹699 per guest, 20 guests or more</dd></div>
+          <div><dt>Good for</dt><dd>Birthdays, anniversaries, office lunches, get-togethers</dd></div>
+          <div><dt>Hours</dt><dd>Lunch and dinner, 11:30 am to midnight</dd></div>
+        </dl>
+      </div>
+      <div class="arch" style="aspect-ratio:4/5"><Img src="about/coalspark-hyderabad-indoor-dining.jpg" alt="Group dining area at CoalSpark" loading="eager" sizes="(min-width: 52rem) 30vw, 100vw" /></div>
+    </div>
+  </section>
+  <section class="band band--sage">
+    <div class="wrap split">
+      <div>
+        <h2>Send an enquiry</h2>
+        <p class="muted">We reply on WhatsApp within two hours during opening hours.</p>
+      </div>
+      <form class="form" id="enquiry">
+        <label>Restaurant
+          <select name="branch" required>{openBranches.map((b) => <option value={b.whatsapp + '|' + b.name}>{b.name}</option>)}</select>
+        </label>
+        <div class="form-row">
+          <label>Date <input name="date" type="date" required /></label>
+          <label>Guests <input name="guests" type="number" min="6" required inputmode="numeric" /></label>
+        </div>
+        <label>Occasion <input name="occasion" placeholder="For example, birthday dinner" /></label>
+        <label>Your name <input name="name" required autocomplete="name" /></label>
+        <button class="btn btn--green" type="submit" data-track="banquet_enquiry">Send enquiry on WhatsApp</button>
+      </form>
+    </div>
+  </section>
+  <section class="band"><div class="wrap prose"><Faq items={faqs} /></div></section>
+  <script is:inline>
+    document.getElementById('enquiry').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = new FormData(e.target);
+      var b = String(f.get('branch')).split('|');
+      var msg = 'Hello, I would like to plan a group booking at ' + b[1] + '.\nDate: ' + f.get('date') + '\nGuests: ' + f.get('guests') + (f.get('occasion') ? '\nOccasion: ' + f.get('occasion') : '') + '\nName: ' + f.get('name');
+      window.open('https://wa.me/' + b[0] + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    });
+  </script>
+</Base>

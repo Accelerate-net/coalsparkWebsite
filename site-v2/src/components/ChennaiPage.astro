@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from './Img.astro';
+import DishCard from './DishCard.astro';
+import Faq from './Faq.astro';
+import { dishByPath } from '../data/dishes.js';
+import { faq } from '../lib/schema.js';
+import { site } from '../data/site.js';
+const { branch: b } = Astro.props;
+const signature = b.signature.map(dishByPath).filter(Boolean);
+const faqs = [
+  { q: 'When is CoalSpark opening in Chennai?', a: `${b.opening}, in ${b.area}. Join the waitlist and we will message you the opening date.` },
+  { q: 'Will the Chennai menu be the same?', a: 'Yes: mandi, alfaham, Arabian BBQ platters and seafood, plus North Indian and Chinese dishes.' },
+  { q: 'Will there be space for parties?', a: 'Yes. Group and party bookings will open before launch.' },
+];
+---
+<Base title={`CoalSpark Chennai | Mandi and Arabian BBQ, Opening ${b.opening}`}
+  description={`CoalSpark is opening in ${b.area}, Chennai, ${b.opening}. Mandi, alfaham and Arabian BBQ. Join the waitlist for a launch-week table.`}
+  image={b.image} schema={[faq(faqs)]}
+  crumbs={[{ name: 'Home', href: '/' }, { name: 'Locations', href: '/contact/' }, { name: 'Chennai', href: '/chennai/' }]}>
+  <section class="band" style="padding-top:1.5rem">
+    <div class="wrap split split--wide-left">
+      <div>
+        <h1>CoalSpark is coming to Chennai</h1>
+        <p class="lead">Our third restaurant opens {b.opening} in {b.area}, bringing the mandi and charcoal BBQ that Bengaluru and Hyderabad guests come back for.</p>
+        <form class="form" id="waitlist" style="margin-top:1.5rem">
+          <div class="form-row">
+            <label>Name <input name="name" required autocomplete="name" /></label>
+            <label>Phone <input name="phone" required type="tel" autocomplete="tel" inputmode="tel" /></label>
+          </div>
+          <label>Your area in Chennai <input name="area" placeholder="For example, Besant Nagar" /></label>
+          <button class="btn btn--green" type="submit" data-track="chennai_waitlist">Join the waitlist on WhatsApp</button>
+          <p class="small muted">This opens WhatsApp with your details filled in. We only use them to tell you about the Chennai opening.</p>
+        </form>
+      </div>
+      <div class="arch" style="aspect-ratio:4/5"><Img src={b.image} alt="CoalSpark Chennai" loading="eager" sizes="(min-width: 52rem) 30vw, 100vw" /></div>
+    </div>
+  </section>
+  <section class="band band--sage">
+    <div class="wrap">
+      <h2>What to look forward to</h2>
+      <ul class="dish-grid">{signature.map((d) => <li><DishCard dish={d} /></li>)}</ul>
+    </div>
+  </section>
+  <section class="band"><div class="wrap prose"><Faq items={faqs} /></div></section>
+  <script is:inline define:vars={{ wa: b.whatsapp }}>
+    document.getElementById('waitlist').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = new FormData(e.target);
+      var msg = 'Hello, please add me to the CoalSpark Chennai waitlist.\nName: ' + f.get('name') + '\nPhone: ' + f.get('phone') + (f.get('area') ? '\nArea: ' + f.get('area') : '');
+      window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    });
+  </script>
+</Base>

@@ -1,0 +1,14 @@
+---
+const { branch } = Astro.props;
+const fmt = (t) => {
+  const [h, m] = t.split(':').map(Number);
+  if (h === 0 && m === 0) return 'midnight';
+  const hh = h % 12 || 12;
+  return `${hh}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'am' : 'pm'}`;
+};
+---
+{branch.status === 'open' && (
+  <span class="open-badge" data-opens={branch.hours.opens} data-closes={branch.hours.closes}
+    data-open-text={`Open now until ${fmt(branch.hours.closes)}`}
+    data-closed-text={`Closed now, opens at ${fmt(branch.hours.opens)}`}>{branch.hoursText}</span>
+)}

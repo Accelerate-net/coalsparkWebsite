@@ -1,0 +1,6 @@
+---
+// Shows the price for the visitor's branch; a small script swaps it when they change branch.
+const { item, prefix = '' } = Astro.props;
+const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
+---
+<span class="price" data-blr={item.price.blr} data-hyd={item.price.hyd} data-prefix={prefix}>{prefix}{fmt(item.price.blr)}</span>

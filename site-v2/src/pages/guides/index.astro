@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { guides } from '../../data/guides.js';
+import { site } from '../../data/site.js';
+---
+<Base title={`Guides to Mandi and Arabian Food | ${site.brand}`} description="Short guides to mandi, Arabian dish names and ordering for groups, from the CoalSpark kitchen."
+  crumbs={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }]}>
+  <section class="band" style="padding-top:1.5rem">
+    <div class="wrap prose">
+      <h1>Guides</h1>
+      <p class="lead">Short answers to the questions guests ask us most.</p>
+      <ul style="list-style:none;padding:0;margin-top:2rem;border-top:1px solid var(--line)">
+        {guides.map((g) => (
+          <li style="padding:1.25rem 0;border-bottom:1px solid var(--line)">
+            <h2 style="font-size:var(--step-1);margin:0 0 .35rem"><a href={`/guides/${g.slug}/`} style="text-decoration:none">{g.title}</a></h2>
+            <p class="muted" style="margin:0">{g.metaDescription}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>

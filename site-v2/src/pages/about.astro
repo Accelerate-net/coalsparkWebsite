@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import { site } from '../data/site.js';
+// DUMMY story: replace with the real founding story, founders and chef.
+---
+<Base title={`About Us: The Story Behind CoalSpark | ${site.brand}`} description="How CoalSpark started, how we cook our mandi and charcoal BBQ, and the team behind our restaurants in Bengaluru, Hyderabad and Chennai."
+  image="about/coalspark-bengaluru-service.jpg" crumbs={[{ name: 'Home', href: '/' }, { name: 'About us', href: '/about/' }]}>
+  <section class="band" style="padding-top:1.5rem">
+    <div class="wrap split split--wide-left">
+      <div class="prose">
+        <h1>Cooked over coal since {site.founded}</h1>
+        <p class="lead">CoalSpark started in Bengaluru with one idea: Arabian food cooked the slow way, over real charcoal, at prices families can come back to every week.</p>
+        <h2>How we cook</h2>
+        <p>Our grills burn charcoal, not gas. That is where alfaham gets its char and kebabs get their smoke. Mandi is slow-cooked with a dry spice rub and served on rice cooked in the meat's own stock.</p>
+        <h2>Why the menu goes beyond Arabian</h2>
+        <p>Most tables have someone who wants biryani, butter chicken or chilli chicken, so we cook those with the same care. Everyone eats together.</p>
+        <h2>Where we are</h2>
+        <p>HSR Layout in Bengaluru, Gachibowli in Hyderabad, and soon Chennai.</p>
+      </div>
+      <div class="arch" style="aspect-ratio:4/5"><Img src="about/coalspark-bengaluru-service.jpg" alt="Service at CoalSpark HSR Layout" loading="eager" sizes="(min-width: 52rem) 30vw, 100vw" /></div>
+    </div>
+  </section>
+</Base>

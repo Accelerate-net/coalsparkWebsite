@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { openBranches } from '../data/branches.js';
+import { site } from '../data/site.js';
+// DUMMY offers: replace with current offers or remove this page from the footer.
+---
+<Base title={`Offers | ${site.brand}`} description="Current offers at CoalSpark HSR Layout and Gachibowli: weekday lunch, group platters and bank card deals."
+  crumbs={[{ name: 'Home', href: '/' }, { name: 'Offers', href: '/offers/' }]}>
+  <section class="band" style="padding-top:1.5rem">
+    <div class="wrap prose">
+      <h1>Offers</h1>
+      <dl class="facts" style="margin-top:1.5rem">
+        <div><dt>Weekday lunch</dt><dd>Free mint lime with any mandi, Monday to Thursday, 12 to 3 pm</dd></div>
+        <div><dt>Groups of 8+</dt><dd>Complimentary kunafa for the table with two or more platters</dd></div>
+        <div><dt>Bank card deals</dt><dd>See current card offers on {openBranches.map((b, i) => <>{i > 0 && ' and '}<a href={b.reserve.district || b.reserve.eazydiner} target="_blank" rel="noopener">{b.area}</a></>)} booking pages</dd></div>
+      </dl>
+      <p class="small muted" style="margin-top:1.5rem">Offers cannot be combined and may change without notice.</p>
+    </div>
+  </section>
+</Base>

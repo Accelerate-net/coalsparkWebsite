@@ -1,0 +1,203 @@
+---
+import '@fontsource/marcellus/latin-400.css';
+import '@fontsource/figtree/latin-400.css';
+import '@fontsource/figtree/latin-600.css';
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import { asset } from '../lib/images.js';
+import { site } from '../data/site.js';
+import { branches, openBranches, fullAddress } from '../data/branches.js';
+import { breadcrumbs as crumbSchema } from '../lib/schema.js';
+import Crumbs from '../components/Crumbs.astro';
+import logo from '../assets/logo.png';
+
+const {
+  title,
+  description,
+  image = 'featured-menu/special-platter.jpg',
+  schema = [],
+  crumbs = [],
+  branch = '',
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const og = await getImage({ src: asset(image), width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 75 });
+const jsonLd = [...schema, crumbs.length > 1 ? crumbSchema(crumbs) : null].filter(Boolean);
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/menu/', label: 'Menu' },
+  { href: '/mandi/', label: 'Mandi' },
+  { href: '/banquet-and-parties/', label: 'Parties' },
+  { href: '/guides/', label: 'Guides' },
+  { href: '/contact/', label: 'Locations' },
+];
+
+// Data for the action bar and price switcher, keyed by branch.
+const keyFor = { 'bengaluru-hsr-layout': 'blr', 'hyderabad-gachibowli': 'hyd' };
+const csBranches = Object.fromEntries(
+  openBranches.map((b) => [
+    b.slug,
+    {
+      key: keyFor[b.slug],
+      area: b.area,
+      call: `tel:${b.phone}`,
+      directions: b.mapsUrl,
+      reserve: `https://wa.me/${b.whatsapp}?text=${encodeURIComponent(`Hello, I would like to book a table at CoalSpark ${b.area}.`)}`,
+      order: b.order.swiggy,
+    },
+  ]),
+);
+const first = csBranches[branch] || Object.values(csBranches)[0];
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.png" />
+    <meta name="theme-color" content="#1f2b26" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.brand} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(og.src, site.url).href} />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+    {site.ga4Id && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.ga4Id}`}></script>
+        <script is:inline define:vars={{ id: site.ga4Id }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          window.gtag = gtag;
+          gtag('js', new Date());
+          gtag('config', id);
+        </script>
+      </>
+    )}
+  </head>
+  <body data-branch={branch}>
+    <a class="visually-hidden" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="/" aria-label={`${site.brand} home`}>
+          <img src={logo.src} width="320" height="100" alt={site.brand} />
+        </a>
+        <nav class="nav" aria-label="Main">
+          {nav.map((n) => <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>)}
+          <a class="btn btn--gold" data-act="reserve" data-track="reserve_whatsapp" href={first.reserve} target="_blank" rel="noopener">Book a table</a>
+        </nav>
+        <details class="menu-toggle">
+          <summary>Menu</summary>
+          <nav class="mobile-nav" aria-label="Main">
+            <a href="/">Home</a>
+            {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+            {openBranches.map((b) => <a href={`/${b.slug}/`}>{b.name}</a>)}
+            <a href="/chennai/">Chennai, coming soon</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <Crumbs trail={crumbs} />
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <h2>{site.brand}</h2>
+            <p class="muted" style="color:var(--on-dark-muted)">{site.shortPitch}</p>
+            <p><a href={site.instagram} rel="noopener" target="_blank">Instagram @coalspark_india</a></p>
+          </div>
+          {branches.map((b) => (
+            <div>
+              <h2><a href={`/${b.slug}/`} style="color:inherit;text-decoration:none">{b.city}</a></h2>
+              <address>
+                {b.status === 'open' ? fullAddress(b) : `Opening ${b.opening}`}<br />
+                {b.status === 'open' && <a href={`tel:${b.phone}`}>{b.phoneDisplay}</a>}
+              </address>
+              <p class="small" style="color:var(--on-dark-muted);margin-top:.5rem">{b.hoursText}</p>
+            </div>
+          ))}
+        </div>
+        <div class="footer-base">
+          <ul style="display:flex;flex-wrap:wrap;gap:1.25rem">
+            <li><a href="/about/">About us</a></li>
+            <li><a href="/reviews/">Reviews</a></li>
+            <li><a href="/offers/">Offers</a></li>
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li><a href={`tel:${site.guestPhone}`}>Guest relations {site.guestPhoneDisplay}</a></li>
+          </ul>
+          <p style="margin-top:1rem">© {year} {site.legalName}</p>
+        </div>
+      </div>
+    </footer>
+
+    <nav class="action-bar" aria-label="Quick actions">
+      <ul>
+        <li><a data-act="call" data-track="call_tap" href={first.call}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>Call</a></li>
+        <li><a data-act="directions" data-track="directions_tap" href={first.directions} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Directions</a></li>
+        <li><a data-act="reserve" data-primary data-track="reserve_whatsapp" href={first.reserve} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Book</a></li>
+        <li><a data-act="order" data-track="order_click" href={first.order} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Order</a></li>
+      </ul>
+    </nav>
+
+    <script is:inline define:vars={{ csBranches }}>
+      (function () {
+        var KEY = 'cs-branch';
+        function load() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+        function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+        var slugs = Object.keys(csBranches);
+        var pageBranch = document.body.getAttribute('data-branch');
+        if (pageBranch && csBranches[pageBranch]) save(pageBranch);
+        var stored = load();
+        var cur = pageBranch && csBranches[pageBranch] ? pageBranch : (stored && csBranches[stored] ? stored : slugs[0]);
+
+        function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+        function apply(slug) {
+          cur = slug;
+          var b = csBranches[slug];
+          document.querySelectorAll('[data-act]').forEach(function (a) { a.href = b[a.getAttribute('data-act')]; });
+          document.querySelectorAll('.price[data-blr]').forEach(function (el) {
+            el.textContent = (el.getAttribute('data-prefix') || '') + inr(el.getAttribute('data-' + b.key));
+          });
+          document.querySelectorAll('[data-set-branch]').forEach(function (btn) {
+            btn.setAttribute('aria-pressed', btn.getAttribute('data-set-branch') === slug ? 'true' : 'false');
+          });
+          document.querySelectorAll('[data-branch-area]').forEach(function (el) { el.textContent = b.area; });
+        }
+        apply(cur);
+
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-set-branch]');
+          if (btn) { save(btn.getAttribute('data-set-branch')); apply(btn.getAttribute('data-set-branch')); }
+          var t = e.target.closest('[data-track]');
+          if (t && typeof window.gtag === 'function') window.gtag('event', t.getAttribute('data-track'), { branch: cur, page: location.pathname });
+        });
+
+        // Open-now badges, computed in India time (UTC+5:30).
+        var now = new Date();
+        var mins = (now.getUTCHours() * 60 + now.getUTCMinutes() + 330) % 1440;
+        document.querySelectorAll('[data-opens]').forEach(function (el) {
+          var o = el.getAttribute('data-opens').split(':'), c = el.getAttribute('data-closes').split(':');
+          var om = +o[0] * 60 + +o[1], cm = +c[0] * 60 + +c[1];
+          if (cm === 0) cm = 1440;
+          var open = mins >= om && mins < cm;
+          el.setAttribute('data-state', open ? 'open' : 'closed');
+          el.textContent = open ? el.getAttribute('data-open-text') : el.getAttribute('data-closed-text');
+        });
+      })();
+    </script>
+  </body>
+</html>

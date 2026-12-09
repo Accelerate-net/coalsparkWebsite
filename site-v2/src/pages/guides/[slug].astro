@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import DishCard from '../../components/DishCard.astro';
+import Faq from '../../components/Faq.astro';
+import { guides, guideAuthor } from '../../data/guides.js';
+import { dishByPath } from '../../data/dishes.js';
+import { article, faq } from '../../lib/schema.js';
+
+export function getStaticPaths() {
+  return guides.map((g) => ({ params: { slug: g.slug }, props: { g } }));
+}
+const { g } = Astro.props;
+const related = g.related.map(dishByPath).filter(Boolean);
+const path = `/guides/${g.slug}/`;
+const date = new Date(g.published).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title={g.seoTitle} description={g.metaDescription}
+  schema={[article({ title: g.title, description: g.metaDescription, path, published: g.published, author: guideAuthor }), faq(g.faqs)]}
+  crumbs={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides/' }, { name: g.title, href: path }]}>
+  <article class="band" style="padding-top:1.5rem">
+    <div class="wrap prose">
+      <h1>{g.title}</h1>
+      <p class="small muted">By {guideAuthor}, {date}</p>
+      <p class="lead">{g.lead}</p>
+      {g.table && (
+        <div class="table-wrap">
+          <table>
+            <thead><tr>{g.table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+            <tbody>{g.table.rows.map((r) => <tr>{r.map((c, i) => (i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>))}</tr>)}</tbody>
+          </table>
+        </div>
+      )}
+      {g.sections.map((s) => (
+        <>
+          <h2>{s.h}</h2>
+          {s.p.map((p) => <p>{p}</p>)}
+        </>
+      ))}
+      <Faq items={g.faqs} title="More questions" />
+    </div>
+  </article>
+  {related.length > 0 && (
+    <section class="band band--sage">
+      <div class="wrap">
+        <h2>Try it at CoalSpark</h2>
+        <ul class="dish-grid">{related.map((d) => <li><DishCard dish={d} /></li>)}</ul>
+      </div>
+    </section>
+  )}
+</Base>

@@ -1,0 +1,8 @@
+---
+import DishPage from '../../components/DishPage.astro';
+import { dishes } from '../../data/dishes.js';
+export function getStaticPaths() {
+  return dishes.filter((d) => d.path.startsWith('mandi/')).map((d) => ({ params: { slug: d.path.split('/')[1] }, props: { dish: d } }));
+}
+---
+<DishPage dish={Astro.props.dish} />

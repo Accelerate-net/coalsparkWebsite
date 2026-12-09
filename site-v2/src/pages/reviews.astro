@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { openBranches } from '../data/branches.js';
+import { site } from '../data/site.js';
+// Ratings come from branches.js and must be updated from the live listings. No review text is copied here.
+---
+<Base title={`Reviews and Ratings | ${site.brand}`} description="CoalSpark ratings for HSR Layout, Bengaluru and Gachibowli, Hyderabad, with links to read every review and leave your own."
+  crumbs={[{ name: 'Home', href: '/' }, { name: 'Reviews', href: '/reviews/' }]}>
+  <section class="band" style="padding-top:1.5rem">
+    <div class="wrap prose">
+      <h1>Reviews and ratings</h1>
+      <p class="lead">Read what guests say on the platforms they use, and tell us how we did.</p>
+      <dl class="facts" style="margin-top:2rem">
+        {openBranches.map((b) => (
+          <div><dt>{b.name}</dt><dd>{b.rating.value} from {b.rating.count.toLocaleString('en-IN')} ratings on <a href={b.rating.url} target="_blank" rel="noopener">{b.rating.source}</a><br /><a href={b.mapsUrl} target="_blank" rel="noopener">Read and write Google reviews</a></dd></div>
+        ))}
+      </dl>
+      <h2>Had a problem?</h2>
+      <p>Write to <a href={`mailto:${site.email}`}>{site.email}</a> or call guest relations on <a href={`tel:${site.guestPhone}`}>{site.guestPhoneDisplay}</a>. A manager will reply within a day.</p>
+    </div>
+  </section>
+</Base>
