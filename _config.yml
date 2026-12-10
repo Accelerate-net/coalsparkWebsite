@@ -1,0 +1,6 @@
+# GitHub Pages builds this repo with Jekyll. The live site is the plain HTML at the repo root.
+# site-v2 is the new Astro site's source: keep Jekyll out of it, or the build fails on .astro files.
+exclude:
+  - site-v2
+  - .gitignore
+  - README.md
