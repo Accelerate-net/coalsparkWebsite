@@ -1,15 +1,14 @@
-# CoalSpark website v2
+# CoalSpark website
 
-A new, SEO- and AI-search-ready version of coalspark.com, built with [Astro](https://astro.build).
-It lives in this folder so the current site (repo root) keeps running untouched until you switch over.
+The SEO- and AI-search-ready coalspark.com, built with [Astro](https://astro.build).
+The previous hand-written site is kept in `legacy-site/` for reference; it is not deployed.
 
 ## Run it
 
 ```bash
-cd site-v2
 npm install
 npm run dev       # http://localhost:4321
-npm run build     # static site in site-v2/dist
+npm run build     # static site in dist/
 npm run preview   # serve the built site
 ```
 
@@ -46,15 +45,10 @@ Search the code for `DUMMY` to find each one.
 - GA4 measurement ID (analytics stays off until `site.js > ga4Id` is set)
 - Photos: the mandi pages have no real photos yet and show a text panel instead
 
-## Going live
+## Deploying
 
-1. Replace the dummy data above.
-2. Copy `deploy/github-pages.yml` to `.github/workflows/` at the repo root.
-3. In GitHub: Settings > Pages > Source = GitHub Actions. The custom domain stays coalspark.com.
-4. After launch: submit `https://coalspark.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+`.github/workflows/deploy.yml` builds the site and publishes `dist/` to GitHub Pages on every push to `master`.
 
-The old `index.html` and `images/` at the repo root are not used by v2. Remove them only after v2 is live and checked.
-
-## Sandbox leftovers (safe to delete)
-
-`dist/`, `.astro/` and `.preview/` in this folder came from builds in a sandbox that could not delete temporary files. They are git-ignored and can be deleted.
+1. In GitHub: Settings > Pages > Source = GitHub Actions (the custom domain stays coalspark.com). Do this before pushing: with the old "Deploy from a branch" setting, Pages would try to serve the repo root as-is.
+2. Replace the dummy data above, then push.
+3. After launch: submit `https://coalspark.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
